@@ -20,23 +20,26 @@ export default function App() {
   const filteredCards = useMemo(() => {
     let result = state.cards;
 
-    // Filter by selected category (show cards in this category, or all if none selected)
-    if (state.selectedCategoryId) {
-      result = result.filter((c) => c.categoryId === state.selectedCategoryId);
-    } else if (state.selectedNotebookId) {
-      // Collect all category IDs under this notebook
-      const notebook = state.notebooks.find((n) => n.id === state.selectedNotebookId);
-      if (notebook) {
-        const catIds = new Set<string>();
-        const collect = (cats: Category[]) => {
-          for (const c of cats) {
-            catIds.add(c.id);
-            collect(c.children);
-          }
-        };
-        catIds.add(notebook.id); // notebook itself
-        collect(notebook.children);
-        result = result.filter((c) => catIds.has(c.categoryId));
+    // When showing all todos, skip category/notebook filtering (global view)
+    if (!state.showTodoOnly) {
+      // Filter by selected category (show cards in this category, or all if none selected)
+      if (state.selectedCategoryId) {
+        result = result.filter((c) => c.categoryId === state.selectedCategoryId);
+      } else if (state.selectedNotebookId) {
+        // Collect all category IDs under this notebook
+        const notebook = state.notebooks.find((n) => n.id === state.selectedNotebookId);
+        if (notebook) {
+          const catIds = new Set<string>();
+          const collect = (cats: Category[]) => {
+            for (const c of cats) {
+              catIds.add(c.id);
+              collect(c.children);
+            }
+          };
+          catIds.add(notebook.id); // notebook itself
+          collect(notebook.children);
+          result = result.filter((c) => catIds.has(c.categoryId));
+        }
       }
     }
 
@@ -289,7 +292,12 @@ export default function App() {
   }
 
   function handleToggleShowTodoOnly() {
-    setState((prev) => ({ ...prev, showTodoOnly: !prev.showTodoOnly }));
+    setState((prev) => ({
+      ...prev,
+      showTodoOnly: !prev.showTodoOnly,
+      selectedCategoryId: null,
+      selectedNotebookId: prev.showTodoOnly ? (prev.notebooks[0]?.id ?? null) : null,
+    }));
   }
 
   function handleSearch(query: string) {
