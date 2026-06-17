@@ -5,8 +5,11 @@ interface Props {
   notebooks: Notebook[];
   selectedNotebookId: string | null;
   selectedCategoryId: string | null;
+  showTodoOnly: boolean;
+  todoCount: number;
   onSelectNotebook: (id: string) => void;
   onSelectCategory: (id: string) => void;
+  onToggleShowTodoOnly: () => void;
   onAddNotebook: (name: string) => void;
   onAddCategory: (parentId: string, name: string, parentType: 'notebook' | 'category') => void;
   onRenameNotebook: (id: string, name: string) => void;
@@ -19,8 +22,11 @@ export default function Sidebar({
   notebooks,
   selectedNotebookId,
   selectedCategoryId,
+  showTodoOnly,
+  todoCount,
   onSelectNotebook,
   onSelectCategory,
+  onToggleShowTodoOnly,
   onAddNotebook,
   onAddCategory,
   onRenameNotebook,
@@ -152,6 +158,16 @@ export default function Sidebar({
           title="新建笔记本"
           onClick={() => { setAddingNotebook(true); setNewNotebookName(''); }}
         >+</button>
+      </div>
+      <div className="sidebar-quick">
+        <div
+          className={`tree-item todo-item ${showTodoOnly ? 'selected' : ''}`}
+          onClick={onToggleShowTodoOnly}
+        >
+          <span className="tree-icon">⭐</span>
+          <span className="tree-label">待办</span>
+          <span className="todo-count">{todoCount}</span>
+        </div>
       </div>
       <div className="sidebar-tree">
         {addingNotebook && (

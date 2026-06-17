@@ -16,7 +16,7 @@ export default function App() {
     persistState(state);
   }, [state]);
 
-  // Filtered cards based on search/tag
+  // Filtered cards based on search/tag/todo
   const filteredCards = useMemo(() => {
     let result = state.cards;
 
@@ -56,8 +56,20 @@ export default function App() {
       result = result.filter((c) => c.tags.includes(state.selectedTag!));
     }
 
+    // Todo filter
+    if (state.showTodoOnly) {
+      result = result.filter((c) => c.todo);
+    }
+
+    // Sort: todo cards first, then by updatedAt descending
+    result = [...result].sort((a, b) => {
+      if (a.todo && !b.todo) return -1;
+      if (!a.todo && b.todo) return 1;
+      return b.updatedAt - a.updatedAt;
+    });
+
     return result;
-  }, [state.cards, state.selectedCategoryId, state.selectedNotebookId, state.searchQuery, state.selectedTag]);
+  }, [state.cards, state.selectedCategoryId, state.selectedNotebookId, state.searchQuery, state.selectedTag, state.showTodoOnly]);
 
   const selectedCard = state.cards.find((c) => c.id === state.selectedCardId) || null;
 
@@ -78,6 +90,7 @@ export default function App() {
       selectedNotebookId: id,
       selectedCategoryId: null,
       selectedCardId: null,
+      showTodoOnly: false,
     }));
   }
 
@@ -86,6 +99,7 @@ export default function App() {
       ...prev,
       selectedCategoryId: id,
       selectedCardId: null,
+      showTodoOnly: false,
     }));
   }
 
@@ -253,6 +267,7 @@ export default function App() {
       notebookId,
       createdAt: Date.now(),
       updatedAt: Date.now(),
+      todo: false,
     };
     updateState((prev) => ({
       ...prev,
@@ -260,6 +275,21 @@ export default function App() {
       selectedCardId: newCard.id,
     }));
     setCreatingCard(false);
+  }
+
+  function handleToggleTodo(cardId: string) {
+    updateState((prev) => ({
+      ...prev,
+      cards: prev.cards.map((c) =>
+        c.id === cardId
+          ? { ...c, todo: !c.todo, updatedAt: Date.now() }
+          : c
+      ),
+    }));
+  }
+
+  function handleToggleShowTodoOnly() {
+    setState((prev) => ({ ...prev, showTodoOnly: !prev.showTodoOnly }));
   }
 
   function handleSearch(query: string) {
@@ -270,14 +300,19 @@ export default function App() {
     setState((prev) => ({ ...prev, selectedTag: tag }));
   }
 
+  const todoCount = state.cards.filter((c) => c.todo).length;
+
   return (
     <div className="app">
       <Sidebar
         notebooks={state.notebooks}
         selectedNotebookId={state.selectedNotebookId}
         selectedCategoryId={state.selectedCategoryId}
+        showTodoOnly={state.showTodoOnly}
+        todoCount={todoCount}
         onSelectNotebook={handleSelectNotebook}
         onSelectCategory={handleSelectCategory}
+        onToggleShowTodoOnly={handleToggleShowTodoOnly}
         onAddNotebook={handleAddNotebook}
         onAddCategory={handleAddCategory}
         onRenameNotebook={handleRenameNotebook}
@@ -301,6 +336,7 @@ export default function App() {
             cards={filteredCards}
             selectedCardId={state.selectedCardId}
             onSelect={handleSelectCard}
+            onToggleTodo={handleToggleTodo}
             onNew={() => setCreatingCard(true)}
           />
 

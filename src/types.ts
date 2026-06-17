@@ -19,6 +19,7 @@ export interface Card {
   notebookId: string;
   createdAt: number;
   updatedAt: number;
+  todo: boolean;
 }
 
 export interface Link {
@@ -35,4 +36,5 @@ export interface AppState {
   selectedCardId: string | null;
   searchQuery: string;
   selectedTag: string | null;
+  showTodoOnly: boolean;
 }

@@ -31,6 +31,7 @@ function loadState(): AppState {
     selectedCardId: null,
     searchQuery: '',
     selectedTag: null,
+    showTodoOnly: false,
   };
 }
 

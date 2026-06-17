@@ -67,6 +67,26 @@
         font-weight: 600;
         color: var(--text);
       }
+      .sidebar-quick {
+        padding: 4px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .todo-item {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+      .todo-count {
+        background: var(--bg-input);
+        color: var(--text-muted);
+        font-size: 11px;
+        padding: 1px 6px;
+        border-radius: 10px;
+        margin-left: auto;
+      }
+      .tree-item.selected .todo-count {
+        background: rgba(255,255,255,0.2);
+        color: #fff;
+      }
       .sidebar-tree {
         flex: 1;
         overflow-y: auto;
@@ -274,6 +294,8 @@
         font-size: 13px;
       }
       .card-list-item {
+        display: flex;
+        gap: 8px;
         padding: 10px 12px;
         border-bottom: 1px solid var(--border);
         cursor: pointer;
@@ -281,6 +303,30 @@
       }
       .card-list-item:hover { background: var(--bg-hover); }
       .card-list-item.selected { background: var(--primary); color: #fff; }
+      .card-list-item.todo {
+        border-left: 3px solid #fbbf24;
+      }
+      .todo-toggle {
+        background: none;
+        border: none;
+        color: #fbbf24;
+        font-size: 16px;
+        padding: 0;
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.6;
+        transition: opacity 0.12s;
+      }
+      .todo-toggle:hover, .todo-toggle.active { opacity: 1; }
+      .card-list-item.selected .todo-toggle { color: #fef08a; }
+      .card-item-content {
+        flex: 1;
+        min-width: 0;
+      }
       .card-item-title {
         font-weight: 600;
         font-size: 13px;
